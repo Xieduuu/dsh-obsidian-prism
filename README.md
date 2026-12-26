@@ -4,6 +4,7 @@
 
 **将 Google Antigravity 的 [Obsidian Prism（黑曜棱镜）](https://github.com/RMvdesi/obsidian-prism) 风格与交互迁移至 DeepSeek Harness，并整合多渠道余额查询的一体化插件**
 
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-60a5fa.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-34d399.svg)](#架构与开发)
 [![Platform](https://img.shields.io/badge/Platform-DeepSeek%20Harness-60a5fa.svg)](#快速安装)
 [![Upstream](https://img.shields.io/badge/Inspired%20by-RMvdesi%2Fobsidian--prism-8b5cf6.svg)](https://github.com/RMvdesi/obsidian-prism)
@@ -133,3 +134,9 @@ npm test        # 运行全量单元测试
 
 - 感谢 [@RMvdesi](https://github.com/RMvdesi) 的开源项目 [obsidian-prism](https://github.com/RMvdesi/obsidian-prism)，本项目在视觉设计、光学交互及部分前端组件实现上借鉴并沿用了其原版代码与思路。
 - 感谢 DeepSeek Harness 提供的原生 Cordis 插件体系。
+
+---
+
+## 开源协议
+
+本项目与上游 [obsidian-prism](https://github.com/RMvdesi/obsidian-prism) 保持一致，基于 [GNU General Public License v3.0 (GPL-3.0-only)](./LICENSE) 开源。
