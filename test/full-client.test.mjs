@@ -168,18 +168,24 @@ test('遥测格式化、上下文窗口与厂商余额匹配准确', () => {
       aliyun: { total: '15.00' },
       kimi: { total: '30.50' },
     },
+    providerSources: {
+      ds: 'aliyun',
+    },
   }
   assert.equal(matchProviderBalance('deepseek-official', snap), '¥18.00')
   assert.equal(matchProviderBalance('qwen-token-plan-cn', snap), '¥15.00')
+  assert.equal(matchProviderBalance('ds', snap), '¥15.00')
   assert.equal(matchProviderBalance('moonshotai-cn', snap), '¥30.50')
   assert.equal(matchProviderBalance('unknown-vendor', snap), '')
 
-  // 验证左下角自动按当前对话所选模型来源映射对应单一来源余额
+  // 验证左下角自动按当前对话所选模型来源映射对应单一来源余额（含自定义名称如 ds 通过 baseURL 映射）
   const mkModelDoc = (prov) => ({
     querySelector: () => (prov ? { getAttribute: (k) => (k === 'data-provider-id' ? prov : 'm1') } : null),
   })
   assert.equal(resolveActiveBalanceSource(mkModelDoc('qwen-token-plan-cn'), snap).key, 'aliyun')
   assert.equal(resolveActiveBalanceSource(mkModelDoc('qwen-token-plan-cn'), snap).item.total, '15.00')
+  assert.equal(resolveActiveBalanceSource(mkModelDoc('ds'), snap).key, 'aliyun')
+  assert.equal(resolveActiveBalanceSource(mkModelDoc('ds'), snap).label, '阿里云')
   assert.equal(resolveActiveBalanceSource(mkModelDoc('moonshotai-cn'), snap).key, 'kimi')
   assert.equal(resolveActiveBalanceSource(mkModelDoc('deepseek-official'), snap).key, 'deepseek')
   assert.equal(resolveActiveBalanceSource(mkModelDoc(''), snap).key, 'all')

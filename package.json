@@ -16,6 +16,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "update": "node scripts/update.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }
