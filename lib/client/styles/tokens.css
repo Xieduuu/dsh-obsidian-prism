@@ -53,6 +53,9 @@ body[data-dsh-obsidian-prism="1"] {
   --op-text-secondary: #cbd5e1;
   --op-text-muted: #94a3b8;
   --op-text-placeholder: #64748b;
+  --op-text-1: var(--op-text-primary);
+  --op-text-2: var(--op-text-secondary);
+  --op-text-3: var(--op-text-muted);
 
   --op-accent: #60a5fa;
   --op-accent-hover: #7bb6ff;
@@ -228,6 +231,36 @@ body[data-dsh-obsidian-prism="1"][data-op-accent="mono"] {
   --op-accent-soft: rgba(148, 163, 184, 0.16);
   --op-accent-border: rgba(148, 163, 184, 0.34);
   --op-rim-gradient: linear-gradient(90deg, #f8fafc, #94a3b8, #475569);
+}
+
+/* 浅色模式下的 5 档强调色高对比度修正（避免亮色在白底上过浅） */
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-accent="cobalt"] {
+  --op-accent: #2563eb;
+  --op-accent-hover: #1d4ed8;
+  --op-accent-soft: rgba(37, 99, 235, 0.11);
+  --op-accent-border: rgba(37, 99, 235, 0.30);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-accent="iris"] {
+  --op-accent: #7c3aed;
+  --op-accent-hover: #6d28d9;
+  --op-accent-soft: rgba(124, 58, 237, 0.11);
+  --op-accent-border: rgba(124, 58, 237, 0.30);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-accent="amber"] {
+  --op-accent: #d97706;
+  --op-accent-hover: #b45309;
+  --op-accent-soft: rgba(217, 119, 6, 0.12);
+  --op-accent-border: rgba(217, 119, 6, 0.32);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-accent="mono"] {
+  --op-accent: #475569;
+  --op-accent-hover: #334155;
+  --op-accent-soft: rgba(71, 85, 105, 0.12);
+  --op-accent-border: rgba(71, 85, 105, 0.30);
+  --op-rim-gradient: linear-gradient(90deg, #334155, #64748b, #94a3b8);
 }
 
 /* 圆角风格覆写 */

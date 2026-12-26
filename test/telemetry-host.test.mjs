@@ -10,7 +10,103 @@ import { buildSignedRequest, normalizeAliyunBalance, normalizeAliyunCoupons } fr
 import { normalizeDeepSeekAccountBalance, normalizeDeepSeekApiBalance } from '../lib/host/deepseek-balance.js'
 import { normalizeKimiBalance } from '../lib/host/kimi-balance.js'
 import { extractWorkspaceName, foldAssistantRecord, parseSessionTextForStudio } from '../lib/host/token-usage.js'
-import { apply, extractModelsMeta } from '../lib/host/index.js'
+import { apply, extractModelsMeta, inferProviderBalanceSource, readHostThemePreference, syncHostThemePreference } from '../lib/host/index.js'
+
+test('自定义渠道按连接地址、密钥环境变量名、渠道名称依次识别余额源', () => {
+  for (const host of ['api.aliyun.com', 'alicloud', 'qianwen', 'modelstudio', 'tongyi']) {
+    assert.equal(inferProviderBalanceSource('kimi', { connection: { baseURL: `https://${host}/v1`, apiKeyEnv: 'DEEPSEEK_KEY' } }), 'aliyun')
+  }
+  assert.equal(inferProviderBalanceSource('qwen', { baseUrl: 'https://api.kimi.ai' }), 'kimi')
+  assert.equal(inferProviderBalanceSource('kimi', { url: 'https://api.deepseek.com' }), 'deepseek')
+  assert.equal(inferProviderBalanceSource('custom', { connection: { apiKeyEnv: 'MY_ALI_KEY' } }), 'aliyun')
+  assert.equal(inferProviderBalanceSource('qwen', { apiKeyEnv: 'MOONSHOT_KEY' }), 'kimi')
+  assert.equal(inferProviderBalanceSource('custom', { apiKeyEnv: 'DEEPSEEK_KEY' }), 'deepseek')
+  assert.equal(inferProviderBalanceSource('valid', { apiKeyEnv: 'VALID_KEY' }), null)
+  for (const [displayName, source] of [['通义千问', 'aliyun'], ['月之暗面', 'kimi'], ['深度求索', 'deepseek']]) {
+    assert.equal(inferProviderBalanceSource('custom', { displayName }), source)
+  }
+})
+
+test('跨设置行汇总渠道，优先保留 llm-pi-ai 原项并忽略数组', () => {
+  const rows = [
+    { ns: 'custom', value: { providers: { ds: { displayName: 'Kimi' }, Foo: { displayName: '深度求索' } } } },
+    { ns: 'invalid', value: { providers: [{ displayName: '百炼' }] } },
+    { ns: 'llm-pi-ai', value: { providers: { DS: { connection: { baseURL: 'https://api.aliyun.com' } } } } },
+  ]
+  const meta = extractModelsMeta({ settings: { describe: () => rows } })
+  assert.deepEqual(meta.providerSources, { ds: 'aliyun', foo: 'deepseek' })
+  assert.deepEqual(meta.providers, [
+    { id: 'DS', balanceSource: 'aliyun', models: [] },
+    { id: 'Foo', balanceSource: 'deepseek', models: [] },
+  ])
+})
+
+test('偏好路由按宿主初始化，双向持久化且只向宿主写入显式变化', async (context) => {
+  const dir = await mkdtemp(join(tmpdir(), 'prism-theme-'))
+  context.after(() => rm(dir, { recursive: true, force: true }))
+  const prefsPath = join(dir, 'prefs.json')
+  const writes = []
+  let preference = 'light'
+  let handler, describeOptions
+  const settings = {
+    describe(options) {
+      describeOptions = options
+      return [{ ns: 'other' }, { ns: 'ui-theme', value: { preference } }]
+    },
+    async update(ns, patch) {
+      writes.push([ns, patch])
+      preference = patch.preference
+    },
+  }
+  const ctx = {
+    get: key => key === 'settings' ? settings : undefined,
+    webServer: { register(route) {
+      if (route.path === '/dsh-obsidian-prism/prefs') handler = route.handler
+    } },
+  }
+  const dispose = apply(ctx, { prefsPath })
+  context.after(() => dispose())
+  async function request(method, body) {
+    const req = { method, body, socket: { remoteAddress: '127.0.0.1' }, headers: { host: 'localhost' } }
+    let result
+    await handler(req, {
+      writeHead(status) { assert.equal(status, 200) },
+      end(data) { result = JSON.parse(data) },
+    })
+    assert.equal(result.ok, true)
+    assert.deepEqual(JSON.parse(await readFile(prefsPath, 'utf8')), result.prefs)
+    return result.prefs
+  }
+  assert.equal((await request('GET')).themeOverride, 'light')
+  assert.deepEqual(describeOptions, { redactSecrets: true })
+  await request('PUT', { themeOverride: 'dark' })
+  await request('PUT', { themeOverride: 'dark' })
+  await request('POST', { themeOverride: 'auto' })
+  const saved = await request('PUT', { themeOverride: 'light', syncHost: false })
+  assert.equal(saved.themeOverride, 'light')
+  assert.equal('syncHost' in saved, false)
+  await request('PUT', { palette: 'warm' })
+  await request('PUT', { themeOverride: 'invalid' })
+  assert.equal((await request('GET')).themeOverride, 'auto')
+  assert.deepEqual(writes, [['ui-theme', { preference: 'dark' }], ['ui-theme', { preference: 'system' }]])
+  settings.update = async () => { throw new Error('只读') }
+  assert.equal((await request('PUT', { themeOverride: 'light' })).themeOverride, 'light')
+})
+
+test('宿主主题服务缺失、未注册、取值未知或读取异常时不写设置', async () => {
+  let count = 0
+  const settings = { update() { count++ } }
+  for (const describe of [() => [], () => [{ ns: 'ui-theme', value: { preference: 'custom' } }], () => { throw new Error() }]) {
+    settings.describe = describe
+    assert.equal(readHostThemePreference({ settings }), null)
+    await syncHostThemePreference({ settings }, 'dark')
+  }
+  assert.equal(count, 0)
+  await syncHostThemePreference({}, 'light')
+  settings.describe = () => [{ ns: 'ui-theme', value: { preference: 'dark' } }]
+  await syncHostThemePreference({ settings }, 'light')
+  assert.equal(count, 1)
+})
 
 test('阿里云 ACS3 签名构造符合规范（CanonicalHeaders 末行无多余空行）', () => {
   const req = buildSignedRequest({

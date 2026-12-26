@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 
-import { formatCompactTokens, formatCny, resolveActiveBalanceSource } from '../lib/client/telemetry-ui.js'
+import { formatCompactTokens, formatCny, mountTelemetryUi, resolveActiveBalanceSource } from '../lib/client/telemetry-ui.js'
 import { formatContextWindow, matchProviderBalance, normalizeEffortKey, groupModelsBySource, resolveVendorLogoSvg, computeStarfieldParams } from '../lib/client/model-picker.js'
 import { resolveRimPalette } from '../lib/client/prism-rim.js'
 import { detectHostPhase, triggerHeroWhale } from '../lib/client/conv-aura.js'
@@ -150,6 +150,57 @@ function createRichMockDom() {
   }
   return { doc, win, head, body }
 }
+
+test('胶囊与模型分组、余额共用渠道别名，后端映射优先', () => {
+  const sources = { aliyun: { total: '12' }, kimi: { total: '23' }, deepseek: { total: '34' } }
+  for (const [key, aliases] of [
+    ['aliyun', ['ALI', 'my-ali_cn', 'my ali cn', 'alicloud', 'alibaba', 'qianwen', 'bailian', 'tongyi', 'ModelStudio', '阿里', '百炼', '千问', '通义']],
+    ['kimi', ['月之暗面', 'qwen-custom']],
+    ['deepseek', ['深度求索']],
+  ]) {
+    for (const provider of aliases) {
+      const snap = { sources, context: { provider }, providerSources: { 'qwen-custom': 'kimi' } }
+      const active = resolveActiveBalanceSource(null, snap)
+      assert.equal(active.providerId, provider.toLowerCase())
+      assert.equal(active.key, key)
+      assert.equal(matchProviderBalance(provider, snap), `¥${sources[key].total}`)
+      assert.equal(groupModelsBySource([{ providerId: provider, modelId: 'test' }], snap)[0].key, key)
+    }
+  }
+  assert.equal(matchProviderBalance('valid', { sources }), '')
+})
+
+test('刷新渲染后切回原渠道仍重绘，未知渠道互切更新汇总提示', async (context) => {
+  const { doc, win } = createRichMockDom()
+  let notify
+  win.MutationObserver = class {
+    constructor(callback) { notify = callback }
+    observe() {}
+    disconnect() {}
+  }
+  const model = doc.createElement('button')
+  const query = doc.querySelector
+  doc.querySelector = selector => selector.includes('[data-provider-id]') ? model : query(selector)
+  model.setAttribute('data-provider-id', 'custom-a')
+  const snap = { ok: true, summary: { totalCny: '35.00' }, sources: { aliyun: { status: 'ready', total: '12.00' } } }
+  const prefs = { get: () => ({}), subscribe: () => () => {} }
+  const ui = mountTelemetryUi(doc, prefs, { fetchImpl: async () => ({ ok: true, json: async () => snap }) })
+  context.after(() => ui.dispose())
+  await new Promise(resolve => ui.subscribe(resolve))
+  const capsule = doc.getElementById('op-telemetry-capsule')
+  model.setAttribute('data-provider-id', '百炼')
+  await ui.refresh(true)
+  assert.match(capsule.getAttribute('title'), /阿里云 ¥12\.00/)
+  for (const id of ['custom-a', 'custom-b']) {
+    model.setAttribute('data-provider-id', id)
+    notify()
+    assert.equal(capsule.getAttribute('data-active-source'), 'all')
+    assert.equal(capsule.getAttribute('title'), `余额与今日 Token · 当前渠道 ${id} 未归属已知余额源，显示汇总余额（悬停预览，点击固定）`)
+  }
+  model.setAttribute('data-provider-id', '')
+  notify()
+  assert.equal(capsule.getAttribute('title'), '余额与今日 Token（悬停预览，点击固定）')
+})
 
 test('遥测格式化、上下文窗口与厂商余额匹配准确', () => {
   assert.equal(formatCompactTokens(0), '0')

@@ -534,6 +534,30 @@ body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-star-slid
   border-color: var(--op-accent-border, rgba(96, 165, 250, 0.36));
 }
 
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-group-bal {
+  color: #059669;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-star-dot {
+  background: rgba(15, 23, 42, 0.24);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-action-row:hover {
+  background: rgba(15, 23, 42, 0.045);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-footer {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-foot-btn {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-foot-btn:hover {
+  background: rgba(15, 23, 42, 0.09);
+}
+
 body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] .op-star-p,
 body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] .op-star-sweep {
   animation-play-state: paused !important;

@@ -204,6 +204,10 @@
   color: #0b0e14;
 }
 
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-dk-switch[data-on="1"] {
+  color: #ffffff;
+}
+
 .op-dk-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -254,6 +258,15 @@
 .op-dk-update-text.is-latest,
 .op-dk-update-text.is-done {
   color: var(--op-status-success, #34d399);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-dk-update-bar {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-dk-update-text.is-latest,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-dk-update-text.is-done {
+  color: #059669;
 }
 
 .op-dk-update-text.is-error {

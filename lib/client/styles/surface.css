@@ -188,10 +188,21 @@ body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"][ar
   color: var(--op-text-primary, #f8fafc);
 }
 
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="treeitem"][data-row-key^="session:"]:hover:not([aria-selected="true"]) {
+  background: rgba(15, 23, 42, 0.055);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
 body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"] {
   border-color: rgba(37, 99, 235, 0.22);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 255, 0.84) 100%);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="treeitem"][data-row-key^="session:"]:has([data-state="ongoing"]) {
+  border-color: rgba(99, 102, 241, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 242, 255, 0.86) 100%);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"]::before {
@@ -363,6 +374,10 @@ body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div > button {
 
 body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div > button:hover {
   background: rgba(255, 255, 255, 0.055);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-queue-dock] > div > button:hover {
+  background: rgba(15, 23, 42, 0.055);
 }
 
 body[data-dsh-obsidian-prism="1"] [data-queue-dock] ul {
