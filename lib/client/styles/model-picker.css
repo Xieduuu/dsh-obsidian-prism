@@ -1,0 +1,549 @@
+/* ============================================================================
+ * Obsidian Prism 模型下拉菜单（极简三来源分组）与原版 22 粒子加速星场滑块样式
+ * - 分组头纯文字 + 余额，无冗余图标
+ * - 模型前采用官方正版矢量 Logo
+ * - 推理等级滑块 1:1 复刻原版：逐帧 RGB 连续渐变 + 22 颗独立黄金比例星尘（等级越高粒子越多、速度越快）+ 匀变速物理追赶
+ * ============================================================================ */
+
+body[data-dsh-obsidian-prism="1"][data-op-proxy-menu="1"] [id$="-menu"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-composer-card] button[aria-haspopup="menu"] {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+#op-model-popover {
+  position: fixed;
+  z-index: 1320;
+  width: 368px;
+  max-width: calc(100vw - 24px);
+  border-radius: 16px;
+  border: 1px solid var(--op-border-default, rgba(255, 255, 255, 0.13));
+  background: rgba(15, 16, 20, 0.96);
+  color: var(--op-text-primary, #f1f5f9);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  overflow: hidden;
+  user-select: none;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.985);
+  transform-origin: right bottom;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 190ms;
+}
+
+#op-model-popover[data-open="1"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 0ms;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] #op-model-popover {
+  background: rgba(250, 251, 255, 0.97);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.op-mp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+}
+
+.op-mp-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--op-text-muted, #94a3b8);
+}
+
+.op-mp-refresh {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--op-text-muted, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.op-mp-refresh:hover {
+  background: var(--op-bg-hover, rgba(255, 255, 255, 0.08));
+  color: var(--op-text-primary, #f1f5f9);
+}
+
+.op-mp-refresh[data-spin="1"] svg {
+  animation: op-spin 650ms linear infinite;
+}
+
+@keyframes op-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 三来源分组模型列表（分组头极简纯文字 + 余额） */
+.op-mp-list {
+  padding: 2px 8px 10px;
+  max-height: 296px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--op-border-default) transparent;
+}
+
+.op-mp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.op-mp-group + .op-mp-group {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-group + .op-mp-group {
+  border-top-color: rgba(15, 23, 42, 0.07);
+}
+
+.op-mp-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--op-text-muted, #94a3b8);
+  letter-spacing: 0.02em;
+}
+
+.op-mp-group-bal {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--op-status-success, #34d399);
+}
+
+.op-mp-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--op-text-primary, #f1f5f9);
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.op-mp-row:hover {
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.op-mp-row:active {
+  transform: scale(0.99);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-row:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.op-mp-row[data-active="1"] {
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-mp-row[data-active="1"] {
+  background: rgba(37, 99, 235, 0.09);
+}
+
+.op-mp-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.op-mp-glyph {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.op-mp-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.op-mp-effort-badge {
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.op-mp-meta-pill {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--op-border-subtle, rgba(255, 255, 255, 0.10));
+  color: var(--op-text-muted, #94a3b8);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-mp-check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--op-text-primary, #f1f5f9);
+}
+
+/* ============================================================================
+ * 原版 AntigravityCodexEffortSlider 22 粒子加速星场 + 逐帧连续颜色渐变
+ * ============================================================================ */
+.op-mp-effort-sec {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--op-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.op-mp-effort-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+
+.op-mp-effort-title {
+  font-size: 13px;
+  color: var(--op-text-secondary, #cbd5e1);
+}
+
+@keyframes op-text-rise {
+  0% { opacity: 0.15; transform: translateY(20%) scale(0.97); }
+  60% { opacity: 1; transform: translateY(-2%) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+
+.op-mp-effort-val {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: color 220ms ease, text-shadow 220ms ease;
+}
+
+.op-mp-effort-val[data-rise="1"] {
+  animation: op-text-rise 240ms cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.op-star-slider {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(128, 128, 145, 0.18);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 calc(var(--op-energy, 0) * 18px) rgba(168, 85, 247, calc(var(--op-energy, 0) * 0.52));
+  cursor: pointer;
+  touch-action: none;
+  overflow: visible;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] .op-star-slider {
+  background: rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.10),
+    0 0 calc(var(--op-energy, 0) * 14px) rgba(124, 58, 237, calc(var(--op-energy, 0) * 0.32));
+}
+
+/* 填充条：宽度与多段连续 RGB 渐变完全由 rAF 物理引擎实时计算，彻底零跳变 */
+.op-star-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--op-fill, 14px) + 14px);
+  border-radius: 999px;
+  background: var(--op-fill-bg, #4d93f8);
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+/* 原版斜向流光扫射，周期随思考程度动态加快（--op-sweep-dur） */
+@keyframes op-star-sweep {
+  0% { transform: translate3d(-110%, 0, 0) skewX(-18deg); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { transform: translate3d(260%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+
+.op-star-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
+  opacity: calc(var(--op-energy, 0) * 0.95);
+  animation: op-star-sweep var(--op-sweep-dur, 2.4s) linear infinite;
+  pointer-events: none;
+}
+
+/* 22 颗独立黄金比例星尘容器（裁切在填充条内，越向右、档位越高，粒子越多且飞得越快） */
+.op-star-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--op-fill, 14px) + 14px);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--op-stars-opacity, 0);
+}
+
+@keyframes op-particle-flight {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8%, 92% { opacity: 1; }
+  100% { transform: translate3d(320px, 0, 0); opacity: 0; }
+}
+
+.op-star-p {
+  position: absolute;
+  left: -6px;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  animation-name: op-particle-flight;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.op-star-p-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f5f3ff;
+  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);
+  opacity: var(--op-b, 0.85);
+}
+
+/* 轨道刻度点 */
+.op-star-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.op-star-dot {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.28);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.op-star-dot[data-reached="1"] {
+  background: rgba(245, 243, 255, 0.95);
+  box-shadow: 0 0 6px rgba(216, 180, 254, 0.92);
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* 滑块圆点与切档光环爆发 */
+@keyframes op-knob-bloom {
+  0% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.92); }
+  35% { opacity: 0.72; transform: translate(-50%, -50%) scale(1.75); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+}
+
+@keyframes op-knob-flash {
+  0% { transform: translate(-50%, -50%) scale(0.92); }
+  35% { transform: translate(-50%, -50%) scale(1.14); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.op-star-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--op-fill, 14px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f5f3ff 78%, #ddd6fe 100%);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.44),
+    0 0 calc(8px + var(--op-energy, 0) * 14px) rgba(192, 132, 252, calc(0.35 + var(--op-energy, 0) * 0.55));
+  pointer-events: none;
+  transition: transform 140ms ease;
+}
+
+.op-star-thumb::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 180, 254, 0.65) 0%, rgba(168, 85, 247, 0.25) 55%, transparent 78%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.8);
+}
+
+.op-star-slider[data-burst="1"] .op-star-thumb {
+  animation: op-knob-flash 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.op-star-slider[data-burst="1"] .op-star-thumb::after {
+  animation: op-knob-bloom 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.op-star-slider[data-dragging="1"] .op-star-thumb {
+  transform: translate(-50%, -50%) scale(0.93);
+}
+
+.op-star-slider:hover:not([data-dragging="1"]) .op-star-thumb {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.op-mp-effort-empty {
+  font-size: 11px;
+  color: var(--op-text-muted, #94a3b8);
+}
+
+.op-mp-action-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border: 0;
+  border-top: 1px solid var(--op-border-subtle, rgba(255, 255, 255, 0.08));
+  background: transparent;
+  color: var(--op-text-secondary, #cbd5e1);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.op-mp-action-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--op-text-primary, #f1f5f9);
+}
+
+.op-mp-action-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.op-mp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px 12px;
+  border-top: 1px solid var(--op-border-subtle, rgba(255, 255, 255, 0.08));
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.op-mp-foot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.op-mp-foot-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--op-text-primary, #f1f5f9);
+  font-variant-numeric: tabular-nums;
+}
+
+.op-mp-foot-sub {
+  font-size: 11px;
+  color: var(--op-text-muted, #94a3b8);
+  font-variant-numeric: tabular-nums;
+}
+
+.op-mp-foot-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--op-border-default, rgba(255, 255, 255, 0.14));
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--op-text-primary, #f1f5f9);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.op-mp-foot-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--op-accent-border, rgba(96, 165, 250, 0.36));
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] .op-star-p,
+body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] .op-star-sweep {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #op-model-popover,
+  .op-star-p,
+  .op-star-sweep {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,306 @@
+/* ============================================================================
+ * Obsidian Prism 动态光学特效、丝滑光标与输入框上沿像素伴侣样式
+ * ============================================================================ */
+
+/* 1. 对话底沿黑曜棱镜柔光（Conv Aura：直接挂载到 [data-phase="active"] 内最底层，衬在输入框正背后与底沿两侧，正文阅读区保持纯净深黑） */
+@keyframes op-conv-aura-drift {
+  0%, 100% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.06, 1.09);
+  }
+}
+
+@keyframes op-conv-aura-pulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) scale(1.05, 1.12);
+    filter: brightness(1.24);
+  }
+}
+
+/* 暗色对话极光强度档位与环境强度缩放系数 */
+body[data-dsh-obsidian-prism="1"] {
+  --op-aura-scale: 1;
+  --op-aura-o: 0.56;
+}
+body[data-dsh-obsidian-prism="1"][data-op-ambient="70"] { --op-aura-scale: 0.72; }
+body[data-dsh-obsidian-prism="1"][data-op-ambient="35"] { --op-aura-scale: 0.42; }
+body[data-dsh-obsidian-prism="1"][data-op-ambient="0"] { --op-aura-scale: 0; }
+
+body[data-dsh-obsidian-prism="1"][data-op-dark-aura="subtle"] { --op-aura-o: 0.54; }
+body[data-dsh-obsidian-prism="1"][data-op-dark-aura="balanced"] { --op-aura-o: 0.78; }
+body[data-dsh-obsidian-prism="1"][data-op-dark-aura="vivid"] { --op-aura-o: 1; }
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] { --op-aura-o: 0.34; }
+
+/* 建立对话舞台层叠上下文，移除底栏多余实心黑底遮挡，让极光稳稳透在实体黑曜输入框正后方 */
+body[data-dsh-obsidian-prism="1"] [data-phase="active"] {
+  position: relative;
+  isolation: isolate;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-conv-aura="1"] [data-phase="active"] > :not(#op-conv-aura-layer) {
+  position: relative;
+  z-index: 2;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-conv-aura="1"] [data-phase="active"] [data-composer-seat],
+body[data-dsh-obsidian-prism="1"][data-op-conv-aura="1"] [data-phase="active"] [data-conversation-scroll] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+#op-conv-aura-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(360px, 44%);
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+#op-conv-aura-layer[data-docked="stage"] {
+  position: absolute;
+}
+
+#op-conv-aura-layer[data-active="1"] {
+  opacity: calc(var(--op-aura-o, 0.56) * var(--op-aura-scale, 1));
+}
+
+#op-conv-aura-layer[data-aura-sleep="1"] .op-aura-wide,
+#op-conv-aura-layer[data-aura-sleep="1"] .op-aura-core {
+  animation-play-state: paused !important;
+}
+
+/* 外层宽幅黑曜棱镜三色柔光（顶部羽化消融进深黑，绝不污染上半屏文字） */
+.op-aura-wide {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 100%;
+  background-image:
+    radial-gradient(56% 80% at 50% 106%, color-mix(in srgb, var(--op-accent, #60a5fa) 44%, transparent) 0%, transparent 72%),
+    radial-gradient(42% 72% at 24% 104%, rgba(56, 189, 248, 0.28) 0%, transparent 70%),
+    radial-gradient(42% 72% at 76% 104%, rgba(139, 92, 246, 0.24) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 44%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 44%, rgba(0, 0, 0, 0) 100%);
+  animation: op-conv-aura-drift 13s ease-in-out infinite;
+  transition: background-image 420ms ease;
+}
+
+/* 输入框正下方聚焦棱镜托光带（营造实体黑曜输入框漂浮在光学底座上的层次） */
+.op-aura-core {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -18px;
+  height: 175px;
+  background: radial-gradient(
+    ellipse 64% 74% at 50% 100%,
+    color-mix(in srgb, var(--op-accent, #60a5fa) 42%, transparent) 0%,
+    rgba(56, 189, 248, 0.20) 38%,
+    rgba(167, 139, 250, 0.12) 64%,
+    transparent 84%
+  );
+  filter: blur(24px);
+  transition: background 420ms ease;
+}
+
+/* 暖炭黑配色下的底沿微光自然切换为温润琥珀金调 */
+body[data-dsh-obsidian-prism="1"][data-op-palette="warm"][data-op-accent="follow"] #op-conv-aura-layer .op-aura-wide {
+  background-image:
+    radial-gradient(56% 80% at 50% 106%, rgba(245, 158, 11, 0.36) 0%, transparent 72%),
+    radial-gradient(42% 72% at 24% 104%, rgba(251, 191, 36, 0.24) 0%, transparent 70%),
+    radial-gradient(42% 72% at 76% 104%, rgba(217, 119, 6, 0.20) 0%, transparent 70%);
+}
+
+/* 运行中（思考/流式输出）：底沿极光提亮并加速呼吸律动 */
+#op-conv-aura-layer[data-phase="running"] .op-aura-wide {
+  background-image:
+    radial-gradient(60% 86% at 50% 104%, rgba(56, 189, 248, 0.54) 0%, transparent 72%),
+    radial-gradient(46% 76% at 22% 100%, color-mix(in srgb, var(--op-accent, #60a5fa) 42%, transparent) 0%, transparent 70%),
+    radial-gradient(46% 76% at 78% 100%, rgba(167, 139, 250, 0.38) 0%, transparent 70%);
+  animation: op-conv-aura-pulse 3.4s ease-in-out infinite;
+}
+
+/* 等待审批/提问：底沿切换为克制琥珀金呼吸提醒 */
+#op-conv-aura-layer[data-phase="awaiting"] .op-aura-wide {
+  background-image:
+    radial-gradient(58% 82% at 50% 104%, rgba(251, 191, 36, 0.48) 0%, transparent 72%),
+    radial-gradient(44% 72% at 28% 100%, rgba(245, 158, 11, 0.30) 0%, transparent 70%),
+    radial-gradient(44% 72% at 72% 100%, rgba(252, 211, 77, 0.22) 0%, transparent 70%);
+  animation: op-conv-aura-pulse 2.6s ease-in-out infinite;
+}
+
+#op-conv-aura-layer[data-phase="awaiting"] .op-aura-core {
+  background: radial-gradient(ellipse 64% 74% at 50% 100%, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.16) 46%, transparent 82%);
+}
+
+/* 报错态：底沿切换为柔和绯红提示 */
+#op-conv-aura-layer[data-phase="error"] .op-aura-wide {
+  background-image:
+    radial-gradient(56% 80% at 50% 104%, rgba(248, 113, 113, 0.46) 0%, transparent 72%),
+    radial-gradient(42% 72% at 28% 100%, rgba(239, 68, 68, 0.28) 0%, transparent 70%);
+}
+
+#op-conv-aura-layer[data-phase="error"] .op-aura-core {
+  background: radial-gradient(ellipse 64% 74% at 50% 100%, rgba(248, 113, 113, 0.36) 0%, rgba(239, 68, 68, 0.14) 46%, transparent 82%);
+}
+
+/* 首页深海微光背景（直接嵌入 [data-phase="hero"] 内部 z-index:-2，绝不遮挡前景卡片；已移除网格点阵，只保留纯净微光与跃海鲸鱼） */
+@keyframes op-hero-aurora-drift {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+    opacity: 0.96;
+  }
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-hero-fx="1"] [data-phase="hero"] [data-conversation-scroll] {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-hero-fx="1"]:not([data-op-perf="performance"]) [data-phase="hero"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(62% 48% at 50% 24%, color-mix(in srgb, var(--op-accent, #60a5fa) 22%, transparent), transparent 72%),
+    radial-gradient(48% 42% at 24% 62%, rgba(139, 92, 246, 0.14), transparent 70%),
+    radial-gradient(46% 42% at 78% 58%, rgba(56, 189, 248, 0.13), transparent 70%);
+  animation: op-hero-aurora-drift 11s ease-in-out infinite;
+}
+
+/* 增强官方首页跃海代码/点阵鲸鱼 canvas[data-home-whale]：去除灰阶压暗，赋予清晰耀眼的黑曜棱镜蓝青光泽 */
+body[data-dsh-obsidian-prism="1"][data-op-hero-fx="1"] [data-phase="hero"] canvas[data-home-whale] {
+  opacity: 0.56 !important;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--op-accent, #60a5fa) 42%, transparent)) !important;
+  color: color-mix(in srgb, var(--op-accent, #60a5fa) 78%, #e0f2fe) !important;
+  --home-whale-code-ink: color-mix(in srgb, var(--op-accent, #60a5fa) 66%, #f0f9ff) !important;
+  transition: opacity 320ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-hero-fx="1"] [data-phase="hero"] canvas[data-home-whale] {
+  opacity: 0.36 !important;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--op-accent, #2563eb) 28%, transparent)) !important;
+  color: var(--op-accent, #2563eb) !important;
+  --home-whale-code-ink: var(--op-accent, #1d4ed8) !important;
+}
+
+/* 窗口失焦时暂停首页背景呼吸，确保 0fps 休眠 */
+body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] [data-phase="hero"]::before {
+  animation-play-state: paused !important;
+}
+
+.op-hero-ripple {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 2. Prism Rim 鼠标追光棱镜描边环（原版 CSS content-box exclude 遮罩，0px 误差重合真实圆角边框） */
+.op-prism-rim-ring {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 7;
+  opacity: var(--op-rim-o, 0);
+  background: radial-gradient(
+    var(--op-rim-r, 220px) circle at var(--op-rim-x, -9999px) var(--op-rim-y, -9999px),
+    var(--op-rim-c0, #ffffff) 0%,
+    var(--op-rim-c1, #60a5fa) 24%,
+    var(--op-rim-c2, #a78bfa) 56%,
+    var(--op-rim-c3, #38bdf8) 84%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity 160ms ease;
+}
+
+/* 3. 丝滑输入光标叠加层 */
+#op-smooth-caret {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 1250;
+  background: var(--op-accent, #60a5fa);
+  box-shadow: 0 0 8px var(--op-accent, #60a5fa);
+  opacity: 0;
+  transition: transform 65ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+}
+
+#op-smooth-caret[data-visible="1"] {
+  opacity: 0.92;
+}
+
+/* 4. 输入框上沿黑曜棱镜原版方块像素小鲸鱼桌宠（1:1 复刻 dual-mascot-rig.js PX=3 96x84 画布） */
+#op-mascot-host.op-prism-whale {
+  position: absolute;
+  right: 14px;
+  bottom: calc(100% - 4px);
+  z-index: 8;
+  width: 96px;
+  height: 84px;
+  pointer-events: none;
+  user-select: none;
+}
+
+#op-mascot-host.op-prism-whale:not([data-ready="1"]) {
+  visibility: hidden;
+}
+
+.op-whale-canvas {
+  display: block;
+  width: 96px;
+  height: 84px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.op-whale-hit {
+  position: absolute;
+  left: 20px;
+  top: 48px;
+  width: 58px;
+  height: 36px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-aura-wide,
+  body[data-dsh-obsidian-prism="1"] [data-phase="hero"]::before {
+    animation: none !important;
+  }
+  #op-smooth-caret {
+    transition: none !important;
+  }
+}

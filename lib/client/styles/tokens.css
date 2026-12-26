@@ -1,0 +1,276 @@
+/* ============================================================================
+ * Obsidian Prism L1 语义设计令牌层（4 套 Classic 预设 + 5 档棱镜强调色 + 圆角与字族）
+ * 仅作用于 body[data-dsh-obsidian-prism="1"]，卸载时零残留。
+ * ============================================================================ */
+
+@font-face {
+  font-family: "Anthropic Serif Web Text";
+  src: url("/dsh-obsidian-prism/fonts/AnthropicSerifWebText.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Sans Web Text";
+  src: url("/dsh-obsidian-prism/fonts/AnthropicSansWebText.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Mono Web";
+  src: url("/dsh-obsidian-prism/fonts/AnthropicMonoWeb.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 默认：Obsidian Dark（极暗冷调黑曜石） */
+body[data-dsh-obsidian-prism="1"] {
+  --op-bg-canvas: #0e0e11;
+  --op-bg-sidebar: #09090b;
+  --op-bg-elevated: rgba(19, 20, 24, 0.92);
+  --op-bg-card: rgba(21, 22, 27, 0.88);
+  --op-bg-popover: rgba(23, 24, 30, 0.96);
+  --op-bg-input: rgba(18, 19, 24, 0.90);
+  --op-bg-code: #111217;
+  --op-bg-code-banner: rgba(24, 26, 33, 0.92);
+  --op-bg-pill: rgba(255, 255, 255, 0.06);
+  --op-bg-hover: rgba(255, 255, 255, 0.10);
+  --op-bg-active: rgba(255, 255, 255, 0.14);
+
+  --op-border-subtle: rgba(255, 255, 255, 0.08);
+  --op-border-default: rgba(255, 255, 255, 0.14);
+  --op-border-strong: rgba(255, 255, 255, 0.24);
+  --op-glass-blur: 18px;
+  --op-glass-sheen: rgba(255, 255, 255, 0.06);
+  --op-shadow-surface: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --op-shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.60);
+
+  --op-text-primary: #f1f5f9;
+  --op-text-secondary: #cbd5e1;
+  --op-text-muted: #94a3b8;
+  --op-text-placeholder: #64748b;
+
+  --op-accent: #60a5fa;
+  --op-accent-hover: #7bb6ff;
+  --op-accent-soft: rgba(96, 165, 250, 0.15);
+  --op-accent-border: rgba(96, 165, 250, 0.36);
+
+  --op-status-success: #34d399;
+  --op-status-warning: #fbbf24;
+  --op-status-error: #f87171;
+  --op-diff-add-bg: rgba(16, 185, 129, 0.09);
+  --op-diff-add-rail: #10b981;
+  --op-diff-del-bg: rgba(248, 113, 113, 0.10);
+  --op-diff-del-rail: #ef4444;
+
+  --op-rim-gradient: linear-gradient(90deg, #60a5fa, #a78bfa, #38bdf8);
+  --op-rim-opacity: 0.78;
+  --op-rim-glow: 0 0 18px rgba(96, 165, 250, 0.36);
+
+  /* 默认 soft 柔和圆角（与用户 AGY 配置对齐） */
+  --op-radius-xs: 6px;
+  --op-radius-sm: 10px;
+  --op-radius-md: 14px;
+  --op-radius-lg: 18px;
+  --op-radius-xl: 22px;
+  --op-radius-composer: 20px;
+}
+
+/* 预设 2：Warm Charcoal（暖炭黑） */
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"][data-op-palette="warm"] {
+  --op-bg-canvas: #141413;
+  --op-bg-sidebar: #10100f;
+  --op-bg-elevated: rgba(31, 27, 24, 0.92);
+  --op-bg-card: rgba(38, 33, 29, 0.88);
+  --op-bg-popover: rgba(33, 29, 25, 0.96);
+  --op-bg-input: rgba(30, 26, 23, 0.92);
+  --op-bg-code: #1a1715;
+  --op-bg-code-banner: rgba(38, 33, 29, 0.92);
+  --op-bg-pill: rgba(244, 232, 214, 0.07);
+  --op-bg-hover: rgba(244, 232, 214, 0.12);
+  --op-bg-active: rgba(244, 232, 214, 0.16);
+
+  --op-border-subtle: rgba(244, 232, 214, 0.08);
+  --op-border-default: rgba(244, 232, 214, 0.15);
+  --op-border-strong: rgba(244, 232, 214, 0.25);
+  --op-glass-sheen: rgba(255, 244, 228, 0.05);
+  --op-shadow-surface: 0 10px 28px rgba(10, 7, 4, 0.46);
+  --op-shadow-popover: 0 20px 50px rgba(8, 6, 3, 0.62);
+
+  --op-text-primary: #f5efe6;
+  --op-text-secondary: #d7cdc0;
+  --op-text-muted: #a6998a;
+  --op-text-placeholder: #7a6f63;
+
+  --op-accent: #e08a58;
+  --op-accent-hover: #eb9d6f;
+  --op-accent-soft: rgba(224, 138, 88, 0.16);
+  --op-accent-border: rgba(224, 138, 88, 0.36);
+
+  --op-rim-gradient: linear-gradient(90deg, #e08a58, #eab34d, #d97757);
+  --op-rim-glow: 0 0 18px rgba(224, 138, 88, 0.32);
+}
+
+/* 预设 3：Daylight Crystal（浅色冷调水晶） */
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] {
+  --op-bg-canvas: #f4f7fb;
+  --op-bg-sidebar: #e8eef6;
+  --op-bg-elevated: rgba(255, 255, 255, 0.92);
+  --op-bg-card: rgba(255, 255, 255, 0.84);
+  --op-bg-popover: rgba(255, 255, 255, 0.97);
+  --op-bg-input: rgba(255, 255, 255, 0.92);
+  --op-bg-code: #edf2f9;
+  --op-bg-code-banner: rgba(232, 238, 246, 0.92);
+  --op-bg-pill: rgba(15, 23, 42, 0.05);
+  --op-bg-hover: rgba(15, 23, 42, 0.08);
+  --op-bg-active: rgba(15, 23, 42, 0.12);
+
+  --op-border-subtle: rgba(15, 23, 42, 0.07);
+  --op-border-default: rgba(15, 23, 42, 0.13);
+  --op-border-strong: rgba(15, 23, 42, 0.22);
+  --op-glass-blur: 16px;
+  --op-glass-sheen: rgba(255, 255, 255, 0.68);
+  --op-shadow-surface: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --op-shadow-popover: 0 18px 44px rgba(15, 23, 42, 0.14);
+
+  --op-text-primary: #0f172a;
+  --op-text-secondary: #334155;
+  --op-text-muted: #64748b;
+  --op-text-placeholder: #94a3b8;
+
+  --op-accent: #2563eb;
+  --op-accent-hover: #1d4ed8;
+  --op-accent-soft: rgba(37, 99, 235, 0.11);
+  --op-accent-border: rgba(37, 99, 235, 0.28);
+
+  --op-status-success: #10b981;
+  --op-status-warning: #d97706;
+  --op-status-error: #dc2626;
+  --op-diff-add-bg: rgba(16, 185, 129, 0.10);
+  --op-diff-add-rail: #059669;
+  --op-diff-del-bg: rgba(220, 38, 38, 0.09);
+  --op-diff-del-rail: #dc2626;
+
+  --op-rim-gradient: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+  --op-rim-opacity: 0.68;
+  --op-rim-glow: 0 0 14px rgba(37, 99, 235, 0.22);
+}
+
+/* 预设 4：Warm Alabaster（浅色暖玉纸感） */
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-palette="alabaster"],
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"][data-op-palette="warm"] {
+  --op-bg-canvas: #f6f4ee;
+  --op-bg-sidebar: #ebe6dc;
+  --op-bg-elevated: rgba(253, 249, 243, 0.94);
+  --op-bg-card: rgba(255, 252, 247, 0.88);
+  --op-bg-popover: rgba(253, 249, 242, 0.98);
+  --op-bg-input: rgba(255, 252, 247, 0.94);
+  --op-bg-code: #efeae0;
+  --op-bg-code-banner: rgba(235, 230, 220, 0.92);
+  --op-bg-pill: rgba(68, 52, 36, 0.06);
+  --op-bg-hover: rgba(68, 52, 36, 0.10);
+  --op-bg-active: rgba(68, 52, 36, 0.14);
+
+  --op-border-subtle: rgba(68, 52, 36, 0.08);
+  --op-border-default: rgba(68, 52, 36, 0.14);
+  --op-border-strong: rgba(68, 52, 36, 0.24);
+  --op-glass-blur: 14px;
+  --op-glass-sheen: rgba(255, 252, 246, 0.72);
+  --op-shadow-surface: 0 8px 24px rgba(56, 42, 26, 0.07);
+  --op-shadow-popover: 0 18px 44px rgba(56, 42, 26, 0.13);
+
+  --op-text-primary: #29221c;
+  --op-text-secondary: #53473b;
+  --op-text-muted: #7c6f62;
+  --op-text-placeholder: #a49688;
+
+  --op-accent: #c96a3a;
+  --op-accent-hover: #b55a2c;
+  --op-accent-soft: rgba(201, 106, 58, 0.12);
+  --op-accent-border: rgba(201, 106, 58, 0.30);
+
+  --op-rim-gradient: linear-gradient(90deg, #d97745, #eab308, #e08a58);
+  --op-rim-glow: 0 0 14px rgba(201, 106, 58, 0.20);
+}
+
+/* 5 档棱镜强调色覆写（follow 使用各主题自带强调色） */
+body[data-dsh-obsidian-prism="1"][data-op-accent="cobalt"] {
+  --op-accent: #60a5fa;
+  --op-accent-hover: #93c5fd;
+  --op-accent-soft: rgba(96, 165, 250, 0.16);
+  --op-accent-border: rgba(96, 165, 250, 0.38);
+  --op-rim-gradient: linear-gradient(90deg, #7ce2ff, #4285f4, #1b49b2);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-accent="iris"] {
+  --op-accent: #a78bfa;
+  --op-accent-hover: #c4b5fd;
+  --op-accent-soft: rgba(167, 139, 250, 0.16);
+  --op-accent-border: rgba(167, 139, 250, 0.38);
+  --op-rim-gradient: linear-gradient(90deg, #ddd6fe, #a58af8, #6d28d9);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-accent="amber"] {
+  --op-accent: #f59e0b;
+  --op-accent-hover: #fbbf24;
+  --op-accent-soft: rgba(245, 158, 11, 0.16);
+  --op-accent-border: rgba(245, 158, 11, 0.38);
+  --op-rim-gradient: linear-gradient(90deg, #fde68a, #f2b84b, #d97706);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-accent="mono"] {
+  --op-accent: #cbd5e1;
+  --op-accent-hover: #f8fafc;
+  --op-accent-soft: rgba(148, 163, 184, 0.16);
+  --op-accent-border: rgba(148, 163, 184, 0.34);
+  --op-rim-gradient: linear-gradient(90deg, #f8fafc, #94a3b8, #475569);
+}
+
+/* 圆角风格覆写 */
+body[data-dsh-obsidian-prism="1"][data-op-corner="sharp"] {
+  --op-radius-xs: 3px;
+  --op-radius-sm: 5px;
+  --op-radius-md: 8px;
+  --op-radius-lg: 10px;
+  --op-radius-xl: 12px;
+  --op-radius-composer: 12px;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-corner="balanced"] {
+  --op-radius-xs: 4px;
+  --op-radius-sm: 8px;
+  --op-radius-md: 12px;
+  --op-radius-lg: 14px;
+  --op-radius-xl: 18px;
+  --op-radius-composer: 16px;
+}
+
+/* 可选正文与代码字族（含中文衬线回退） */
+body[data-dsh-obsidian-prism="1"][data-op-prose-font="anthropic-serif"] {
+  --dsw-font-family: "Anthropic Serif Web Text", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --dsh-font-family-text: var(--dsw-font-family);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-prose-font="noto-serif"] {
+  --dsw-font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --dsh-font-family-text: var(--dsw-font-family);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-code-font="jetbrains"] {
+  --ds-font-family-code: "Anthropic Mono Web", "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --dsh-font-family-code: var(--ds-font-family-code);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-code-font="cascadia"] {
+  --ds-font-family-code: "Cascadia Code", "Anthropic Mono Web", Consolas, monospace;
+  --dsh-font-family-code: var(--ds-font-family-code);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-code-font="sfmono"] {
+  --ds-font-family-code: "SF Mono", "Anthropic Mono Web", Menlo, Consolas, monospace;
+  --dsh-font-family-code: var(--ds-font-family-code);
+}

@@ -1,0 +1,16 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+credentials.json
+credentials.json.*.tmp
+prefs.json
+prefs.json.*.tmp
+prefs.json.tmp-*
+coverage/
+tmp/
+.env
+.env.*
+*.bak
+*.pem
+*.key

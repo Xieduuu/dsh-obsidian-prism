@@ -1,0 +1,282 @@
+/* ============================================================================
+ * Obsidian Prism 全站统一 UI 动效与黑曜玻璃弹层交互层（motion.css）
+ *
+ * 设计原则：
+ * 1. 所有弹层入场均采用 CSS 独立属性 translate / scale / opacity，绝不覆盖宿主
+ *    Floating UI / Popper 内联的 transform 定位矩阵，确保零错位、零跳动；
+ * 2. 配合 ui-motion.js 的 Ghost Fade-Out 引擎，让 React 条件渲染卸载的原生菜单与
+ *    弹窗在关闭时也拥有与我们自研浮层一致的丝滑淡出动效；
+ * 3. 性能模式（performance）与 prefers-reduced-motion 下自动归零，不额外耗电。
+ * ============================================================================ */
+
+@keyframes op-pop-in-up {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes op-pop-in-soft {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+    scale: 0.978;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes op-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.972;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes op-tip-in {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* 1. 输入框斜杠指令 / + 添加 / @ 引用浮层（向上丝滑淡入 + 黑曜熏黑毛玻璃） */
+body[data-dsh-obsidian-prism="1"] [data-trigger-menu] {
+  border: 1px solid var(--op-border-strong, rgba(255, 255, 255, 0.13)) !important;
+  border-radius: 16px !important;
+  background-color: var(--op-bg-popover, rgba(16, 18, 25, 0.94)) !important;
+  background-image:
+    radial-gradient(110% 48px at 50% 0%, rgba(168, 200, 255, 0.07), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%) !important;
+  box-shadow:
+    0 20px 52px -12px rgba(0, 0, 0, 0.72),
+    0 4px 14px -2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(235, 243, 255, 0.13) !important;
+  backdrop-filter: blur(22px) saturate(1.32) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.32) !important;
+  overflow: visible !important;
+  transform-origin: center bottom;
+  animation: op-pop-in-up 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-trigger-menu] > [role="listbox"] {
+  border-radius: 12px;
+  overflow-x: hidden;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-trigger-menu] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  background-color: rgba(252, 253, 255, 0.95) !important;
+  box-shadow:
+    0 18px 46px -12px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+/* 2. 侧栏筛选/排序、右键菜单、工作区选择、权限下拉等所有宿主原生菜单 */
+body[data-dsh-obsidian-prism="1"] [role="menu"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"] [role="listbox"]:not([data-trigger-menu] [role="listbox"]):not([id^="op-"]) {
+  box-sizing: border-box;
+  overflow-x: hidden !important;
+  border-radius: 14px;
+  background-color: var(--op-bg-popover, rgba(16, 18, 25, 0.96));
+  background-image:
+    radial-gradient(110% 42px at 50% 0%, rgba(168, 200, 255, 0.065), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 38%);
+  box-shadow:
+    0 0 0 1px var(--op-border-strong, rgba(255, 255, 255, 0.13)),
+    0 22px 54px -12px rgba(0, 0, 0, 0.74),
+    0 4px 12px -2px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(235, 243, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  animation: op-pop-in-soft 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-dsh-obsidian-prism="1"] [role="menu"]:not([id^="op-"]) > *,
+body[data-dsh-obsidian-prism="1"] [role="listbox"]:not([id^="op-"]) > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="menu"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="listbox"]:not([data-trigger-menu] [role="listbox"]):not([id^="op-"]) {
+  background-color: rgba(252, 253, 255, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.12),
+    0 18px 46px -12px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+/* 3. 原生弹窗 / 设置对话框 / 审批卡 / 全局面板 / Tooltip 淡入 */
+body[data-dsh-obsidian-prism="1"] [role="dialog"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"] [role="alertdialog"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"] [data-global-panel] {
+  animation: op-dialog-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-dsh-obsidian-prism="1"] [role="tooltip"]:not([id^="op-"]) {
+  animation: op-tip-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-approval-key],
+body[data-dsh-obsidian-prism="1"] [data-question-key],
+body[data-dsh-obsidian-prism="1"] [data-queue-dock],
+body[data-dsh-obsidian-prism="1"] [data-testid="todo-panel"] {
+  animation: op-pop-in-up 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 4. 菜单项与斜杠指令行：零盒模型偏移、零横向抖动的柔滑玻璃高亮（仅用 background + inset box-shadow） */
+body[data-dsh-obsidian-prism="1"] [data-trigger-menu] [role="option"],
+body[data-dsh-obsidian-prism="1"] [role="menu"]:not([id^="op-"]) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]),
+body[data-dsh-obsidian-prism="1"] [role="listbox"]:not([id^="op-"]) [role="option"] {
+  border-radius: 10px;
+  transition:
+    background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 140ms ease,
+    box-shadow 150ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-trigger-menu] [role="option"][aria-selected="true"],
+body[data-dsh-obsidian-prism="1"] [role="menu"]:not([id^="op-"]) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):is(:hover, [data-highlighted], [aria-selected="true"]),
+body[data-dsh-obsidian-prism="1"] [role="listbox"]:not([id^="op-"]) [role="option"]:is(:hover, [aria-selected="true"]) {
+  background-color: rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-trigger-menu] [role="option"][aria-selected="true"],
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="menu"]:not([id^="op-"]) :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):is(:hover, [data-highlighted], [aria-selected="true"]),
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="listbox"]:not([id^="op-"]) [role="option"]:is(:hover, [aria-selected="true"]) {
+  background-color: rgba(15, 23, 42, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+/* 5. 全站触发按钮、下拉按钮、Tab 与折叠按钮：统一柔滑过渡、展开高亮与轻弹按压 */
+body[data-dsh-obsidian-prism="1"] :is(
+  button[aria-haspopup],
+  [role="tab"],
+  button[data-process-activity],
+  [data-composer-card] button,
+  [data-sidebar-workspace-header] button,
+  [data-sidebar-toggle]
+) {
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms ease,
+    box-shadow 170ms ease,
+    opacity 150ms ease,
+    scale 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-dsh-obsidian-prism="1"] :is(
+  button[aria-haspopup],
+  [role="tab"],
+  button[data-process-activity],
+  [data-composer-card] button,
+  [data-sidebar-workspace-header] button,
+  [data-sidebar-toggle]
+):active:not(:disabled) {
+  scale: 0.96;
+}
+
+body[data-dsh-obsidian-prism="1"] button[aria-haspopup][aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] button[aria-haspopup][aria-expanded="true"] {
+  background-color: rgba(15, 23, 42, 0.075);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+/* 折叠区（思考过程 / 工具步骤）柔和展开淡入 */
+body[data-dsh-obsidian-prism="1"] [data-step-process-body],
+body[data-dsh-obsidian-prism="1"] [data-variant="think"][data-expanded] {
+  animation: op-tip-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 6. Ghost Fade-Out 残影退场层（承载 React 卸载瞬间弹层的丝滑淡出） */
+#op-motion-ghost-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1290;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.op-motion-ghost {
+  position: fixed !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  will-change: opacity, translate, scale;
+  transition:
+    opacity 165ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 175ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 175ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.op-motion-ghost[data-exit="1"] {
+  opacity: 0 !important;
+  scale: 0.978 !important;
+}
+
+.op-motion-ghost[data-dir="up"][data-exit="1"] {
+  translate: 0 7px !important;
+}
+
+.op-motion-ghost[data-dir="down"][data-exit="1"] {
+  translate: 0 -5px !important;
+}
+
+/* 7. 性能档位与无障碍减少动效保护 */
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-obsidian-prism="1"] [data-trigger-menu],
+  body[data-dsh-obsidian-prism="1"] [role="menu"]:not([id^="op-"]),
+  body[data-dsh-obsidian-prism="1"] [role="listbox"]:not([id^="op-"]),
+  body[data-dsh-obsidian-prism="1"] [role="dialog"]:not([id^="op-"]),
+  body[data-dsh-obsidian-prism="1"] [role="alertdialog"]:not([id^="op-"]),
+  body[data-dsh-obsidian-prism="1"] [role="tooltip"]:not([id^="op-"]),
+  body[data-dsh-obsidian-prism="1"] [data-global-panel],
+  body[data-dsh-obsidian-prism="1"] [data-approval-key],
+  body[data-dsh-obsidian-prism="1"] [data-question-key],
+  body[data-dsh-obsidian-prism="1"] [data-step-process-body] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [data-trigger-menu],
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [role="menu"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [role="listbox"]:not([id^="op-"]),
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [role="dialog"]:not([id^="op-"]) {
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

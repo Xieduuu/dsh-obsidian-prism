@@ -1,0 +1,541 @@
+/* ============================================================================
+ * Obsidian Prism L2 宿主变量映射与核心视觉材质重塑层
+ * 严格避免宽泛通配符与深层嵌套选择器，保障长会话流式渲染流畅度。
+ * ============================================================================ */
+
+/* 1. 宿主语义变量全量映射（覆盖亮/暗两套基线，防止出现割裂底色） */
+body[data-dsh-obsidian-prism="1"]:not([data-op-palette="host"]),
+body[data-dsh-obsidian-prism="1"][data-ds-dark-theme]:not([data-op-palette="host"]) {
+  --dsw-alias-bg-base: var(--op-bg-canvas);
+  --dsw-alias-bg-document-preview: var(--op-bg-canvas);
+  --dsw-alias-bg-layer-1: var(--op-bg-elevated);
+  --dsw-alias-bg-layer-2: var(--op-bg-card);
+  --dsw-alias-bg-layer-3: var(--op-bg-popover);
+  --dsw-alias-bg-overlay: var(--op-bg-popover);
+  --dsw-alias-bg-module-platform: var(--op-bg-card);
+  --dsw-alias-card-fill: var(--op-bg-card);
+  --dsw-alias-card-fill-hover: var(--op-bg-hover);
+
+  --dsw-specific-sidebar-fill: var(--op-bg-sidebar);
+  --dsw-specific-sidebar-nav-item-active: var(--op-bg-active);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--op-accent-soft);
+  --dsw-specific-input-major: var(--op-bg-input);
+  --dsw-specific-menu: var(--op-bg-popover);
+  --dsw-menu-surface-fill: var(--op-bg-popover);
+  --dsw-alias-menu-group-header-fill: var(--op-bg-elevated);
+  --dsw-specific-selector: var(--op-bg-pill);
+  --dsw-specific-bubble: var(--op-bg-card);
+  --dsw-specific-bubble-highlight: var(--op-accent-soft);
+  --dsw-specific-tip: var(--op-bg-elevated);
+
+  --dsw-alias-border-l1: var(--op-border-subtle);
+  --dsw-alias-border-l2: var(--op-border-default);
+  --dsw-alias-border-l2-darkmode-thin: var(--op-border-subtle);
+  --dsw-alias-border-l3: var(--op-border-default);
+  --dsw-alias-border-l4: var(--op-border-strong);
+  --dsw-alias-border-selected: var(--op-accent-border);
+
+  --dsw-alias-label-primary: var(--op-text-primary);
+  --dsw-alias-label-primary-bluish: var(--op-text-primary);
+  --dsw-alias-label-primary-dimmed: var(--op-text-secondary);
+  --dsw-alias-label-secondary: var(--op-text-secondary);
+  --dsw-alias-label-tertiary: var(--op-text-muted);
+  --dsw-alias-label-caption: var(--op-text-placeholder);
+
+  --dsw-alias-brand-primary: var(--op-accent);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--op-accent);
+  --dsw-alias-brand-text: var(--op-accent);
+  --dsw-alias-link: var(--op-accent);
+  --dsw-alias-trajectory-accent: var(--op-accent);
+  --dsw-alias-button-info-fill: var(--op-accent);
+  --dsw-alias-button-info-hover: var(--op-accent-hover);
+
+  --dsw-alias-interactive-bg-hover: var(--op-bg-hover);
+  --dsw-alias-interactive-bg-active: var(--op-bg-active);
+  --dsw-alias-interactive-bg-hover-solid: var(--op-bg-hover);
+  --dsw-alias-interactive-bg-hover-accent: var(--op-accent-soft);
+
+  --dsw-alias-markdown-code-block: var(--op-bg-code);
+  --dsw-alias-markdown-code-block-banner: var(--op-bg-code-banner);
+  --dsw-alias-markdown-inline-code: var(--op-bg-pill);
+  --dsw-alias-markdown-tag: var(--op-bg-pill);
+  --dsw-alias-file-diff-added-bg: var(--op-diff-add-bg);
+  --dsw-alias-file-diff-added-gutter: var(--op-diff-add-bg);
+  --dsw-alias-file-diff-added-marker: var(--op-diff-add-rail);
+  --dsw-alias-file-diff-deleted-bg: var(--op-diff-del-bg);
+  --dsw-alias-file-diff-deleted-gutter: var(--op-diff-del-bg);
+  --dsw-alias-file-diff-deleted-marker: var(--op-diff-del-rail);
+  --dsw-alias-code-diff-added: var(--op-diff-add-bg);
+  --dsw-alias-code-diff-deleted: var(--op-diff-del-bg);
+
+  --dsw-alias-state-success-primary: var(--op-status-success);
+  --dsw-alias-state-warn-primary: var(--op-status-warning);
+  --dsw-alias-state-error-primary: var(--op-status-error);
+
+  --dsw-radius-xs: var(--op-radius-xs);
+  --dsw-radius-sm: var(--op-radius-sm);
+  --dsw-radius-md: var(--op-radius-md);
+  --dsw-radius-lg: var(--op-radius-lg);
+  --dsw-radius-xl: var(--op-radius-xl);
+
+  background-color: var(--op-bg-canvas);
+  color: var(--op-text-primary);
+}
+
+/* 2. 侧栏与会话树项：1:1 复刻原版黑曜棱镜玻璃药丸、独立发光灯柱与全光谱运行中流光 */
+body[data-dsh-obsidian-prism="1"] [data-sidebar-scrollport] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--op-border-default) transparent;
+}
+
+@keyframes op-prism-bar-flow {
+  0% { background-position: 50% 0%; }
+  100% { background-position: 50% 200%; }
+}
+
+@keyframes op-running-aura-pulse {
+  0%, 100% { opacity: 0.58; transform: translateY(-50%) scale(1); }
+  50% { opacity: 0.92; transform: translateY(-50%) scale(1.12); }
+}
+
+@keyframes op-warning-bar-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* 工作区文件夹行平滑圆角悬停 */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"]:not([data-row-key^="session:"]) {
+  border-radius: 10px;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 会话行基础结构与丝滑弹性交互 */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"] {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  overflow: hidden;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:active {
+  transform: scale(0.986);
+}
+
+/* 独立垂直发光圆头灯柱（默认隐身居中收缩，悬停/选中/运行中丝滑弹展） */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 3.5px;
+  height: 58%;
+  min-height: 16px;
+  max-height: 24px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.35);
+  background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 55%, #3b82f6 100%);
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.65);
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1.34, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+/* 左端体积光晕弥散层（模拟真实灯柱照亮熏黑玻璃内壁的散射感） */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  width: 92px;
+  height: 64px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.85);
+  background: radial-gradient(ellipse at 20% 50%, rgba(96, 165, 250, 0.28) 0%, rgba(59, 130, 246, 0.10) 48%, transparent 76%);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 未选中行悬停：微弱玻璃底 + 柔和灯柱预亮 */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:hover:not([aria-selected="true"]) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:hover:not([aria-selected="true"])::before {
+  opacity: 0.48;
+  transform: translateY(-50%) scaleY(0.68);
+}
+
+/* 选中会话态（1:1 复刻图 2 熏黑玻璃药丸 + 独立蓝光灯柱 + 左端蓝晕） */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"] {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.045) 100%);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  font-weight: 600;
+  color: var(--op-text-primary, #f8fafc);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"] {
+  border-color: rgba(37, 99, 235, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 255, 0.84) 100%);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"]::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+  box-shadow:
+    0 0 10px rgba(96, 165, 250, 0.90),
+    0 0 4px rgba(147, 197, 253, 0.95);
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"][aria-selected="true"]::after {
+  opacity: 0.85;
+  transform: translateY(-50%) scale(1);
+}
+
+/* 对话进行中态（1:1 复刻图 3 全光谱棱镜彩虹流光灯柱 + 呼吸光晕） */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:has([data-state="ongoing"]) {
+  border-color: rgba(129, 140, 248, 0.24);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.035) 100%);
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:has([data-state="ongoing"])::before {
+  opacity: 1;
+  width: 3.5px;
+  transform: translateY(-50%) scaleY(1);
+  background: linear-gradient(
+    180deg,
+    #fbbf24 0%,
+    #f97316 18%,
+    #ec4899 38%,
+    #a855f7 56%,
+    #3b82f6 76%,
+    #38bdf8 92%,
+    #fbbf24 100%
+  );
+  background-size: 100% 220%;
+  box-shadow:
+    0 0 12px rgba(96, 165, 250, 0.85),
+    0 0 7px rgba(236, 72, 153, 0.55);
+  animation: op-prism-bar-flow 2.2s linear infinite;
+}
+
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:has([data-state="ongoing"])::after {
+  width: 118px;
+  background: radial-gradient(
+    ellipse at 18% 50%,
+    rgba(96, 165, 250, 0.34) 0%,
+    rgba(168, 85, 247, 0.18) 38%,
+    rgba(249, 115, 22, 0.08) 60%,
+    transparent 78%
+  );
+  animation: op-running-aura-pulse 2.6s ease-in-out infinite;
+}
+
+/* 运行中行用全光谱灯柱替代原生小灰转圈，视觉与原版图 3 一致清爽 */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:has([data-state="ongoing"]) [data-state="ongoing"] {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* 等待审批/提问态：琥珀色呼吸灯柱 */
+body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"]:has([data-state="warning"])::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 52%, #f59e0b 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  animation: op-warning-bar-pulse 1.8s ease-in-out infinite;
+}
+
+/* 窗口失焦 0fps 休眠保护 */
+body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] [role="treeitem"][data-row-key^="session:"]::before,
+body[data-dsh-obsidian-prism="1"][data-op-win-blur="1"] [role="treeitem"][data-row-key^="session:"]::after {
+  animation-play-state: paused !important;
+}
+
+/* 3. 悬浮岛式输入框（Composer Card）：实体黑曜深面 + 顶部高光切面（不透背景点阵） */
+body[data-dsh-obsidian-prism="1"] [data-composer-card] {
+  position: relative;
+  background-color: #13151c;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0) 42%);
+  border: 1px solid var(--op-border-default);
+  border-radius: var(--op-radius-composer);
+  box-shadow:
+    var(--op-shadow-surface),
+    inset 0 1px 0 var(--op-glass-sheen);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"][data-op-palette="warm"] [data-composer-card] {
+  background-color: #1e1b18;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-composer-card] {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.4));
+}
+
+body[data-dsh-obsidian-prism="1"] [data-composer-card]:focus-within {
+  border-color: var(--op-accent-border);
+  box-shadow:
+    var(--op-shadow-surface),
+    0 0 0 1px var(--op-accent-soft),
+    inset 0 1px 0 var(--op-glass-sheen);
+}
+
+/* 输入框下方统计底栏（轮次/速度/Token/上下文百分比）：在暗色底部极光上使用清亮柔白色与轻投影确保高可读性 */
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-composer-dock],
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-composer-dock] button,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-composer-dock] span,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-op-ctx-enhanced="1"] {
+  color: rgba(241, 245, 249, 0.88) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-composer-dock] button:hover,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-op-ctx-enhanced="1"]:hover,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="dark"] [data-op-ctx-enhanced="1"][data-op-ctx-active="1"] {
+  color: #ffffff !important;
+}
+
+/* 3.5 排队消息与待办计划 Dock 卡片：1:1 复刻原版独立双浮岛黑曜毛玻璃 + 呼吸间距 + 柔滑行交互 */
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] {
+  width: calc(100% - 2 * var(--dsh-composer-side-clearance, 16px)) !important;
+  max-width: var(--dsh-composer-card-max-width, 100%) !important;
+  margin: 0 auto 8px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div {
+  position: relative;
+  overflow: visible !important;
+  padding: 6px 8px !important;
+  border-radius: var(--op-radius-composer, 18px) !important;
+  border: 1px solid var(--op-border-default, rgba(255, 255, 255, 0.12)) !important;
+  background-color: #12141b !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.032), transparent 42%) !important;
+  box-shadow:
+    var(--op-shadow-surface, 0 14px 36px rgba(0, 0, 0, 0.45)),
+    inset 0 1px 0 var(--op-glass-sheen, rgba(255, 255, 255, 0.08)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-queue-dock] > div,
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-testid="todo-panel"] {
+  background-color: #ffffff !important;
+}
+
+/* 隐藏宿主原本拼接用的方底伪元素，改由外框自身渲染完整圆角毛玻璃 */
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div::before,
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div::after {
+  display: none !important;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div > button {
+  height: 32px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] > div > button:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] ul {
+  max-height: 220px;
+  overflow-x: hidden;
+  padding: 2px 0;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] ul:not([hidden]) {
+  animation: op-tip-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li {
+  border-radius: 10px;
+  padding: 4px 6px 4px 10px;
+  box-shadow: none !important;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-effective-theme="light"] [data-queue-dock] li:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li button {
+  opacity: 0.62;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease, scale 110ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li:hover button,
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li button:focus-visible {
+  opacity: 1;
+}
+
+body[data-dsh-obsidian-prism="1"] [data-queue-dock] li button:active:not(:disabled) {
+  scale: 0.92;
+}
+
+/* 待办计划 TodoPanel 同源黑曜浮岛材质与等宽对齐 */
+body[data-dsh-obsidian-prism="1"] [data-testid="todo-panel"] {
+  position: relative;
+  overflow: visible !important;
+  width: calc(100% - 2 * var(--dsh-composer-side-clearance, 16px)) !important;
+  max-width: var(--dsh-composer-card-max-width, 100%) !important;
+  margin: 0 auto 6px !important;
+  border-radius: var(--op-radius-composer, 18px) !important;
+  border: 1px solid var(--op-border-default, rgba(255, 255, 255, 0.12)) !important;
+  background-color: #12141b !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.032), transparent 42%) !important;
+  box-shadow:
+    var(--op-shadow-surface, 0 14px 36px rgba(0, 0, 0, 0.45)),
+    inset 0 1px 0 var(--op-glass-sheen, rgba(255, 255, 255, 0.08)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 4. 无边框简洁消息流（Codex Flow）与思考区 */
+body[data-dsh-obsidian-prism="1"] [data-chat-flow] {
+  contain: layout style;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-chat-flow-kind="user"] {
+  border-radius: var(--op-radius-lg);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-variant="think"] {
+  border-left: 2px solid var(--op-accent-border);
+  padding-left: 12px;
+  border-radius: 0 var(--op-radius-sm) var(--op-radius-sm) 0;
+  background: linear-gradient(90deg, var(--op-accent-soft), transparent 72%);
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-variant="think"][data-state="running"] {
+  border-left-color: var(--op-accent);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-step-process] {
+  border: 1px solid var(--op-border-subtle);
+  background: var(--op-bg-pill);
+  border-radius: var(--op-radius-md);
+}
+
+/* 5. 代码块吸顶标题栏 + 静谧绿轨 Diff */
+body[data-dsh-obsidian-prism="1"] [data-code-block-banner] {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--op-bg-code-banner);
+  border-bottom: 1px solid var(--op-border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body[data-dsh-obsidian-prism="1"] [data-code-block-content] {
+  background: var(--op-bg-code);
+  border-bottom-left-radius: var(--op-radius-md);
+  border-bottom-right-radius: var(--op-radius-md);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-review-view] {
+  border: 1px solid var(--op-border-subtle);
+  border-radius: var(--op-radius-md);
+  background: var(--op-bg-code);
+  overflow: hidden;
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-diff-line="added"],
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-diff-line="add"] {
+  background: var(--op-diff-add-bg);
+  box-shadow: inset 2px 0 0 var(--op-diff-add-rail);
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-diff-line="deleted"],
+body[data-dsh-obsidian-prism="1"][data-op-codex-flow="1"] [data-diff-line="remove"] {
+  background: var(--op-diff-del-bg);
+  box-shadow: inset 2px 0 0 var(--op-diff-del-rail);
+}
+
+/* 6. 审批与提问卡：棱镜玻璃高亮框 */
+body[data-dsh-obsidian-prism="1"] [data-approval-key],
+body[data-dsh-obsidian-prism="1"] [data-question-key] {
+  background: var(--op-bg-card);
+  border: 1px solid var(--op-accent-border);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-shadow-surface), inset 0 1px 0 var(--op-glass-sheen);
+  backdrop-filter: blur(var(--op-glass-blur));
+  -webkit-backdrop-filter: blur(var(--op-glass-blur));
+}
+
+/* 7. 弹出菜单与 Portal 浮层玻璃质感 */
+body[data-dsh-obsidian-prism="1"] [role="menu"],
+body[data-dsh-obsidian-prism="1"] [role="dialog"] {
+  border-color: var(--op-border-default);
+  box-shadow: var(--op-shadow-popover), inset 0 1px 0 var(--op-glass-sheen);
+  backdrop-filter: blur(var(--op-glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--op-glass-blur)) saturate(1.2);
+}
+
+/* 8. 隐藏旧三套余额插件零散挂件（用户停用旧插件前的平滑过渡防重复层） */
+body[data-dsh-obsidian-prism="1"][data-op-telemetry-pill="1"] #kimi-cn-meter,
+body[data-dsh-obsidian-prism="1"][data-op-telemetry-pill="1"] #kimi-cn-panel,
+body[data-dsh-obsidian-prism="1"][data-op-telemetry-pill="1"] #dsh-aliyun-balance-root,
+body[data-dsh-obsidian-prism="1"][data-op-telemetry-pill="1"] .usg_layer:has([data-usage-stats-badge]) {
+  display: none !important;
+}
+
+/* 9. 流式输出柔和淡入（轻量 CSS 动画，尊重 prefers-reduced-motion） */
+@keyframes op-stream-fade-in {
+  from { opacity: 0.42; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-stream-fade="1"] [data-chat-flow-kind="assistant-step"] [data-streaming] > p:last-child,
+body[data-dsh-obsidian-prism="1"][data-op-stream-fade="1"] [data-chat-flow-kind="assistant-step"] [data-streaming] > li:last-child {
+  animation: op-stream-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 10. 降帧/无障碍偏好保护 */
+@media (prefers-reduced-motion: reduce) {
+  body[data-dsh-obsidian-prism="1"] [data-composer-card],
+  body[data-dsh-obsidian-prism="1"] [role="treeitem"][data-row-key^="session:"],
+  body[data-dsh-obsidian-prism="1"] [data-variant="think"] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [data-composer-card],
+body[data-dsh-obsidian-prism="1"][data-op-perf="performance"] [role="menu"] {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

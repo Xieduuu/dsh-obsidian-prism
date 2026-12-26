@@ -1,0 +1,21 @@
+{
+  "name": "dsh-obsidian-prism",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "黑曜棱镜 · DeepSeek Harness Web 外观插件",
+  "type": "module",
+  "main": "./lib/host/index.js",
+  "exports": {
+    ".": "./lib/host/index.js",
+    "./client": "./lib/client/dsh.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "inject": [] }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

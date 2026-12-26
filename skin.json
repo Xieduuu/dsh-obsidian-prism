@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-prism",
+  "name": "黑曜棱镜",
+  "tagline": "Obsidian Prism · DeepSeek Harness 外观",
+  "accent": "#60a5fa",
+  "bodyAttr": "data-dsh-obsidian-prism",
+  "package": "dsh-obsidian-prism",
+  "wiring": { "id": "ui-skin-obsidian-prism" }
+}
