@@ -77,7 +77,7 @@ node scripts/install.mjs --dsh-home "/path/to/dsh-home" --profile desktop
 # 干净卸载并恢复安装前配置
 node scripts/install.mjs --uninstall
 
-# 后续一键拉取最新版本并自动重建（仅检查可加 --check）
+# 后续一键拉取最新版本并自动重建（也可在右侧控制中心底部直接点「检查更新 / 一键更新」）
 npm run update
 ```
 
